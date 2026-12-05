@@ -19,11 +19,12 @@ onMounted(async () => {
 </script>
 
 <template>
-    <div 
-        v-for="tag in tags" :key="tag.id">
+    <div class="mt-3 flex gap-2"
+        >
         <button 
+        v-for="tag in tags" :key="tag.id"
                 type="button"
-                class="inline-flex h-10 w-fit items-center gap-1.5 rounded px-3.5 text-[14px] font-medium"
+                class="rounded px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.06em] transition-colors border border-foreground/70 text-foreground"
                 :class="tag.id == selected
                     ? 'bg-success text-success-foreground border border-success-border'
                     : 'bg-primary text-primary-foreground'

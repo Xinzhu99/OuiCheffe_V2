@@ -4,21 +4,23 @@
 import { getRecipe } from '../api/recipe_details.js'
 import { ref, onMounted } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
-import { ChevronLeft, Users, UtensilsCrossed } from '@lucide/vue'
+import { Check, ChevronLeft, Plus, UtensilsCrossed } from '@lucide/vue'
+import ServingsStepper from '../components/ServingsStepper.vue'
 
 const recipe = ref(null)
 const loading = ref(true)
 const error = ref(null)
+const servings = ref(1)
+const added = ref(false)
 
 const route = useRoute()
-
-console.log(route.params.id)
 
 const loadRecipe = async () => {
   loading.value = true            
   error.value = null
   try {
     recipe.value = await getRecipe(route.params.id)
+    servings.value = recipe.value.servings || 1
   } catch (e) {
     error.value = e.message
   } finally {
@@ -26,7 +28,10 @@ const loadRecipe = async () => {
   }
 }
 
-onMounted(loadRecipe)            
+onMounted(loadRecipe)
+
+const scaledQuantity = (quantity) =>
+  Math.round((quantity * servings.value) / (recipe.value.servings || 1) * 10) / 10
 
 
 
@@ -66,10 +71,7 @@ onMounted(loadRecipe)
 
       <div class="mt-4 flex items-center justify-between border-y border-border py-3">
         <p class="text-[13px] text-muted-foreground">{{ recipe.prep_time }} min</p>
-        <p class="inline-flex items-center gap-2 text-[13px] text-muted-foreground">
-          <Users :size="16" :stroke-width="1.75" />
-          {{ recipe.servings }} couverts
-        </p>
+        <ServingsStepper v-model="servings" />
       </div>
 
       <section class="mt-6">
@@ -81,7 +83,7 @@ onMounted(loadRecipe)
             class="flex items-baseline justify-between text-[15px]"
           >
             <span>{{ line.ingredient.name }}</span>
-            <span class="text-muted-foreground">{{ line.quantity }} {{ line.ingredient.unit }}</span>
+            <span class="text-muted-foreground">{{ scaledQuantity(line.quantity) }} {{ line.ingredient.unit }}</span>
           </li>
         </ul>
       </section>
@@ -95,6 +97,18 @@ onMounted(loadRecipe)
           </li>
         </ol>
       </section>
+    </div>
+
+    <div class="fixed inset-x-0 bottom-0 z-10 mx-auto max-w-[680px] border-t border-border bg-background px-6 py-3">
+      <button
+        type="button"
+        class="flex h-11 w-full items-center justify-center gap-2 rounded text-[14px] font-medium transition-colors"
+        :class="added ? 'border border-success-border bg-success text-success-foreground' : 'bg-primary text-primary-foreground'"
+        @click="added = !added"
+      >
+        <component :is="added ? Check : Plus" :size="16" :stroke-width="2" />
+        {{ added ? 'Ajoutée à votre liste' : 'Ajouter à la liste' }}
+      </button>
     </div>
   </div>
 </template>

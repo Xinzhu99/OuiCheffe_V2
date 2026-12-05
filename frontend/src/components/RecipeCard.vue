@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue'
-import { Check, Plus, UtensilsCrossed } from '@lucide/vue'
+import { UtensilsCrossed } from '@lucide/vue'
 
 defineProps({
   recipe: { type: Object, required: true },
@@ -28,7 +28,10 @@ const emit = defineEmits(['selected_recipe'])
                     {{ recipe.name }}
                 </h3>
                 <p class="text-[12px] text-muted-foreground">
-                    {{ recipe.prep_time }} min · {{  recipe.tags.map(t=>t.name).join(', ') }} 
+                    {{ recipe.prep_time }} min · {{recipe.servings}} couverts  
+                </p>
+                <p class="text-[12px] text-muted-foreground">
+                    {{  recipe.tags.map(t=>t.name).join(', ') }} 
                 </p>
 
                 <button 
