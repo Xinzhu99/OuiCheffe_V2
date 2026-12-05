@@ -1,9 +1,11 @@
 <script setup>
 import { getRecipes } from '../api/recipes.js'
+import { getRecipe } from '../api/recipe_details.js'
 import { ref, onMounted } from 'vue'
 import RecipeCard from '../components/RecipeCard.vue' 
 import SearchBar from '../components/SearchBar.vue'  
 import TagsBar from '../components/TagsBar.vue'  
+import { useRouter } from 'vue-router'
 
 const recipes = ref([])
 const loading = ref(true)
@@ -13,6 +15,7 @@ const error = ref(null)
 const selectedTagId = ref(null)
 const searchText = ref('')
 
+const router = useRouter()
 // lit le carnet et appelle l'API
 const loadRecipes = async () => {
   loading.value = true            // regroupé ici : plus besoin de le répéter ailleurs
@@ -26,6 +29,15 @@ const loadRecipes = async () => {
   }
 }
 
+const loadRecipeDetails = async (recipeId) => {
+  try {
+    recipes.value = await getRecipe(recipeId)
+  } catch (e) {
+    error.value = e.message
+  } finally {
+    loading.value = false
+  }
+}
 // au chargement : carnet vide → toutes les recettes
 onMounted(loadRecipes)            // on donne la recette à Vue, sans ()
 
@@ -37,6 +49,10 @@ const onTagSelected = (tagId) => {
 const onAddSearch = (search) => {
   searchText.value = search       // le trim est déjà fait dans api/recipes.js
   loadRecipes()
+}
+//aller à une autre page
+const onRecipeSelected = (recipeId) => {
+  router.push(`/recipe/${recipeId}`)
 }
 </script>
 
@@ -56,6 +72,7 @@ const onAddSearch = (search) => {
         </p>
 
         <RecipeCard
+            @selected_recipe="onRecipeSelected"
             v-for="(recipe, i) in recipes"
             :key="recipe.id"
             :recipe="recipe"

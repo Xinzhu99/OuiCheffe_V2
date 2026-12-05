@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue'
-import { Check, Plus, UtensilsCrossed } from '@lucide/vue'
+import { UtensilsCrossed } from '@lucide/vue'
 
 defineProps({
   recipe: { type: Object, required: true },
@@ -8,13 +8,16 @@ defineProps({
 })
 
 const selected = ref(false)
-
+const emit = defineEmits(['selected_recipe'])
 
 
 </script>
 
 <template>
-    <article class="border-b border-border py-3 first:pt-0 last:border-b-0">
+    <article 
+        class="border-b border-border py-3 first:pt-0 last:border-b-0"
+        @click="emit('selected_recipe',recipe.id)"
+    >
         <div class="grid grid-cols-2 items-center gap-3">
             <div class="flex min-w-0 flex-col gap-1.5">
                 <span class="font-display text-[34px] leading-none">
@@ -25,7 +28,10 @@ const selected = ref(false)
                     {{ recipe.name }}
                 </h3>
                 <p class="text-[12px] text-muted-foreground">
-                    {{ recipe.prep_time }} min · {{  recipe.tags.map(t=>t.name).join(', ') }} 
+                    {{ recipe.prep_time }} min · {{recipe.servings}} couverts  
+                </p>
+                <p class="text-[12px] text-muted-foreground">
+                    {{  recipe.tags.map(t=>t.name).join(', ') }} 
                 </p>
 
                 <button 
@@ -35,7 +41,7 @@ const selected = ref(false)
                     :class="selected
                         ? 'bg-success text-success-foreground border border-success-border'
                         : 'bg-primary text-primary-foreground'"
-                    @click="selected = !selected">
+                    @click.stop="selected = !selected">
                     
                     {{ selected ? 'Ajouté' : 'Ajouter' }}
                 </button>
