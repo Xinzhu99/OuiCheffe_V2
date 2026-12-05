@@ -6,6 +6,9 @@ import RecipeCard from '../components/RecipeCard.vue'
 import SearchBar from '../components/SearchBar.vue'  
 import TagsBar from '../components/TagsBar.vue'  
 import { useRouter } from 'vue-router'
+import { useAuthStore } from '../stores/auth.js'
+
+const auth = useAuthStore()
 
 const recipes = ref([])
 const loading = ref(true)
@@ -58,7 +61,9 @@ const onRecipeSelected = (recipeId) => {
 
 <template>
   <div class="px-4 py-6">
-    <h1 class="font-display text-[34px] italic leading-[1.1]">Bonjour !</h1>
+    <h1 v-if="auth.isLoggedIn" class="font-display text-[34px] italic leading-[1.1]">Bonjour {{ auth.user.name }}!</h1>
+    <h1 v-else class="font-display text-[34px] italic leading-[1.1]">Bonjour!</h1>
+    
     <p class="mt-1 text-muted-foreground">De quoi vous avez envie ?</p>
     
     <SearchBar @search="onAddSearch"/>

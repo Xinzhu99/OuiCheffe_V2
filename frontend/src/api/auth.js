@@ -32,3 +32,14 @@ export async function getCurrentUser(accessToken) {
   }
   return await response.json()  // → { id: ..., email: ..., name: ... } 
 }
+
+export async function refresh() {
+  const response = await fetch(`${BASE_URL}/auth/refresh`, {
+    method: 'POST',
+    credentials: 'include',   // ICI c'est utile : l'URL commence par /auth → le cookie part
+  })
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`)
+  }
+  return await response.json()   // → { access_token: "..." }
+}
