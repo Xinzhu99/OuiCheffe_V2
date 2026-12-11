@@ -43,3 +43,19 @@ export async function refresh() {
   }
   return await response.json()   // → { access_token: "..." }
 }
+
+export async function register(email, password, name) {
+  const response = await fetch(`${BASE_URL}/auth/register`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ email, password, name })
+  })
+  
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`)
+  } 
+  return await response.json()  // → { id: ..., email: ..., name: ... 
+  
+}

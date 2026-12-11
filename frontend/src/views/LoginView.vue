@@ -63,7 +63,7 @@ async function onLogin() {
     </p>
     <p class="mt-6 text-center text-[13px] text-muted-foreground">
       Pas encore de compte ?
-      <router-link to="/auth/register" class="text-foreground underline">Créer un compte</router-link>
+      <router-link to="/register" class="text-foreground underline">Créer un compte</router-link>
     </p>
   </div>
 </template>
