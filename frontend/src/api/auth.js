@@ -69,3 +69,17 @@ export async function logout() {
     throw new Error(`HTTP error! status: ${response.status}`)
   }
 }
+
+export async function changePassword(oldPassword, newPassword, accessToken) {
+  const response = await fetch(`${BASE_URL}/users/me/password`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${accessToken}`
+    },
+    body: JSON.stringify({ old_password: oldPassword, new_password: newPassword })
+  })
+  if (!response.ok) {
+    throw new Error(response.status == 400 ? "Mot de passe actuel incorrect" : `HTTP error! status: ${response.status}`)
+  }
+}

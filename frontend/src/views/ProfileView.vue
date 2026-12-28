@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { CircleUserRound, Pencil, X } from '@lucide/vue'
-import { logout } from '@/api/auth.js'
+import { logout, changePassword } from '@/api/auth.js'
 import { useAuthStore } from '@/stores/auth.js'
 
 const router = useRouter()
@@ -12,6 +12,9 @@ const popupOuvert = ref(false)
 const mdpActuel = ref('')
 const nouveauMdp = ref('')
 
+const erreurMdp = ref('')
+const successMdp = ref('')
+
 function fermerPopup() {
   popupOuvert.value = false
   mdpActuel.value = ''
@@ -19,8 +22,17 @@ function fermerPopup() {
 }
 
 // TODO: brancher sur une route backend de changement de mot de passe (inexistante pour l'instant)
-function confirmerMdp() {
-  fermerPopup()
+async function confirmerMdp() {
+  erreurMdp.value = ''
+
+  try {
+    await changePassword(mdpActuel.value, nouveauMdp.value, auth.accessToken)
+    successMdp.value = 'Mot de passe changé avec succès.'
+    fermerPopup()
+    successMdp.value = 'Mot de passe changé avec succès.'
+  } catch (error) {
+    erreurMdp.value = error.message
+  }
 }
 
 const confirmationOuverte = ref(false)
@@ -74,8 +86,12 @@ async function seDeconnecter() {
           @click="popupOuvert = true"
         >
           <Pencil :size="18" :stroke-width="1.75" />
+          
         </button>
+        
       </div>
+      <p v-if="successMdp" class="mt-2 text-[13px] text-[#10B981]">{{ successMdp }}</p>
+
     </div>
 
     <button
@@ -147,6 +163,7 @@ async function seDeconnecter() {
             placeholder="Nouveau mot de passe"
             class="h-12 w-full rounded border border-border bg-background px-3.5 text-[15px] outline-none focus:border-foreground"
           />
+          <p v-if="erreurMdp" class="mt-2 text-[13px] text-[#A6472A]">{{ erreurMdp }}</p>
           <button
             type="submit"
             class="h-12 w-full rounded bg-primary text-[15px] font-medium text-primary-foreground disabled:opacity-40"
