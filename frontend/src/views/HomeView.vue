@@ -1,7 +1,7 @@
 <script setup>
 import { getRecipes } from '../api/recipes.js'
 import { getRecipe } from '../api/recipe_details.js'
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import RecipeCard from '../components/RecipeCard.vue' 
 import SearchBar from '../components/SearchBar.vue'  
 import TagsBar from '../components/TagsBar.vue'  
@@ -44,10 +44,7 @@ const loadRecipeDetails = async (recipeId) => {
 // au chargement : carnet vide → toutes les recettes
 onMounted(loadRecipes)            // on donne la recette à Vue, sans ()
 
-const onTagSelected = (tagId) => {
-  selectedTagId.value = tagId     // noter dans le carnet
-  loadRecipes()                   // recharger
-}
+watch(selectedTagId, loadRecipes)
 
 const onAddSearch = (search) => {
   searchText.value = search       // le trim est déjà fait dans api/recipes.js
@@ -67,7 +64,7 @@ const onRecipeSelected = (recipeId) => {
     <p class="mt-1 text-muted-foreground">De quoi vous avez envie ?</p>
     
     <SearchBar @search="onAddSearch"/>
-    <TagsBar @selected_tag="onTagSelected"/>
+    <TagsBar v-model="selectedTagId"/>
 
     <section class="mt-4">
         <p v-if="loading">Chargement...</p>

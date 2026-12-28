@@ -1,35 +1,74 @@
 <script setup>
-import { Search } from '@lucide/vue'   // l'icône 🔍 (majuscule)
 import { ref } from 'vue'
+import { logout } from '@/api/auth.js'
+import {useAuthStore} from '@/stores/auth.js'
+import { useRouter } from 'vue-router'
 
-const emit = defineEmits(['search'])   // la sonnette, même nom que @search dans HomeView
+const router = useRouter() // pour changer de page après login
 
-const search = ref('')                 // le texte tapé (minuscule)
+const email = ref('')
+const password = ref('')
+const name = ref('')
+const auth = useAuthStore()
 
-// appelée au clic sur le bouton OU à l'appui sur Entrée
-const onSubmit = () => {
-  emit('search', search.value)         // dans le script → .value
+async function onLogout() {
+  // Logique pour se déconnecter (par exemple, supprimer le token d'authentification)
+  await logout()
+
+  // Rediriger vers la page de login après la déconnexion
+  router.push('/login')
 }
+
+
 </script>
 
+
 <template>
-  <!-- @submit.prevent : 
-       - @submit  = se déclenche au clic sur le bouton ET à la touche Entrée
-       - .prevent = empêche le navigateur de recharger la page (comportement par défaut d'un form) -->
-  <form @submit.prevent="onSubmit" class="mt-4 flex items-center gap-2">
-    <input
-      v-model="search"                 
-      type="search"
-      placeholder="Rechercher une recette..."
-      class="h-10 flex-1 rounded border px-3 text-[14px]"
-    />
-    <!-- type="submit" : ce bouton déclenche le @submit du form -->
-    <button
-      type="submit"
-      aria-label="Rechercher"
-      class="inline-flex h-10 w-10 items-center justify-center rounded bg-primary text-primary-foreground"
-    >
-      <Search class="h-5 w-5" />       <!-- l'icône dans le bouton -->
-    </button>
-  </form>
+  <div class="flex min-h-screen flex-col justify-center px-6 pb-16">
+    <h2 class="font-display text-[32px] italic leading-[1.1]">Votre profil</h2>
+    <div class="mt-8 space-y-4">
+      <div>
+        <label for="name" class="text-[13px] font-medium">Pseudonyme</label>
+        <input
+          type="text"
+          id="name"
+          v-model="name"
+          value="auth.user.name"  
+          placeholder="Votre nom"
+          class="mt-1.5 h-11 w-full rounded border border-border bg-background px-3 text-[15px] outline-none focus:border-foreground"
+        />
+      </div>
+      <div>
+        <label for="email" class="text-[13px] font-medium">Email</label>
+        <input
+          type="email"
+          id="email"
+          v-model="email"
+          placeholder={{auth.user.email}}
+          class="mt-1.5 h-11 w-full rounded border border-border bg-background px-3 text-[15px] outline-none focus:border-foreground"
+        />
+        <p>{{ auth.user.email }}</p>
+      </div>
+      <div>
+        <label for="password" class="text-[13px] font-medium">Mot de passe</label>
+        <input
+          type="password"
+          id="password"
+          v-model="password"
+          required
+          placeholder="••••••••"
+          class="mt-1.5 h-11 w-full rounded border border-border bg-background px-3 text-[15px] outline-none focus:border-foreground"
+        />
+      </div>
+      <button
+        @click="onLogout"
+        type="button"
+        class="h-11 w-full rounded bg-primary text-[14px] font-medium text-primary-foreground"
+      >
+        Se déconnecter
+      </button>
+    </div>
+    
+    
+  </div>
 </template>

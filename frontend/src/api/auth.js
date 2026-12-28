@@ -59,3 +59,14 @@ export async function register(email, password, name) {
   return await response.json()  // → { id: ..., email: ..., name: ... 
   
 }
+
+export async function logout() {
+  const response = await fetch(`${BASE_URL}/auth/logout`, {
+    method: 'POST',
+    credentials: 'include',   // ICI c'est utile : l'URL commence par /auth → le cookie part
+  })
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`)
+  }
+  return await response.json()   // → { message: "Logged out" }
+}
