@@ -1,8 +1,7 @@
 from fastapi import Depends
 from ouicheffe_back.models import User
 from ouicheffe_back.repositories.users import UserRepository, get_user_repository
-from ouicheffe_back.utils.utils import verify_password
-from ouicheffe_back.auth.tokens import generate_jwt_token, verify_token, extract_email
+from ouicheffe_back.core.security import verify_password, generate_jwt_token, verify_token, extract_email
 from ouicheffe_back.schema.schema import TokenType, SignInRequest, UserResponse
 from ouicheffe_back.utils.exceptions import CredentialsException
 

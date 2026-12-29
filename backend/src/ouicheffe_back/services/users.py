@@ -3,7 +3,7 @@ from fastapi import Depends
 from ouicheffe_back.models import User
 from ouicheffe_back.schema.schema import RegisterUserSchema
 from ouicheffe_back.repositories.users import UserRepository, get_user_repository
-from ouicheffe_back.utils.utils import get_hashed_password, verify_password
+from ouicheffe_back.core.security import get_hashed_password, verify_password
 from ouicheffe_back.utils.exceptions import InvalidPasswordException, UserAlreadyExistsException
 
 class UserService:

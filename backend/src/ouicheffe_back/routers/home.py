@@ -7,8 +7,6 @@ home_router = APIRouter(
     tags=["home"],
 )
 
-
-# liste vide -> 200 avec [] (pas 404 : la route existe, il n'y a juste pas encore de recettes)
 @home_router.get("/", response_model=list[RecipesResponse])
 async def get_recipes(
     tag_id: int | None = None,

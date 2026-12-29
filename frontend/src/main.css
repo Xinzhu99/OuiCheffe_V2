@@ -15,8 +15,41 @@
   --color-success: #EEF3E7;
   --color-success-foreground: #5C7A45;
   --color-success-border: #7A9B5E;
+  --color-danger: #A6472A;
+  --color-danger-bg: #FBEDE7;
+  --color-danger-border: #C1633E;
 }
 
 body {
   @apply bg-background text-foreground font-sans;
+}
+
+@layer components {
+  .titre-page {
+    @apply font-display text-[34px] italic leading-[1.1];
+  }
+  .titre-section {
+    @apply font-display text-[22px] font-semibold;
+  }
+  .surtitre {
+    @apply text-[12px] font-medium uppercase tracking-[0.08em] text-muted-foreground;
+  }
+  .label {
+    @apply text-[13px] font-medium;
+  }
+  .champ {
+    @apply h-11 w-full rounded border border-border bg-background px-3 text-[15px] outline-none focus:border-foreground;
+  }
+  .btn-primaire {
+    @apply h-11 w-full rounded bg-primary text-[14px] font-medium text-primary-foreground disabled:opacity-40;
+  }
+  .overlay {
+    @apply fixed inset-0 z-30 flex items-center justify-center bg-black/40 px-6;
+  }
+  .modale {
+    @apply w-full max-w-sm rounded bg-background p-6;
+  }
+  .alerte-erreur {
+    @apply rounded border border-danger-border bg-danger-bg px-3 py-2 text-[13px] text-danger;
+  }
 }

@@ -24,40 +24,40 @@ async function onLogin() {
 
 <template>
   <div class="flex min-h-screen flex-col justify-center px-6 pb-16">
-    <h2 class="font-display text-[32px] italic leading-[1.1]">Connectez-vous</h2>
+    <h2 class="titre-page text-[32px]">Connectez-vous</h2>
     <form @submit.prevent="onLogin" class="mt-8 space-y-4">
       <div>
-        <label for="email" class="text-[13px] font-medium">Email</label>
+        <label for="email" class="label">Email</label>
         <input
           type="email"
           id="email"
           v-model="email"
           required
           placeholder="vous@exemple.com"
-          class="mt-1.5 h-11 w-full rounded border border-border bg-background px-3 text-[15px] outline-none focus:border-foreground"
+          class="champ mt-1.5"
         />
       </div>
       <div>
-        <label for="password" class="text-[13px] font-medium">Mot de passe</label>
+        <label for="password" class="label">Mot de passe</label>
         <input
           type="password"
           id="password"
           v-model="password"
           required
           placeholder="••••••••"
-          class="mt-1.5 h-11 w-full rounded border border-border bg-background px-3 text-[15px] outline-none focus:border-foreground"
+          class="champ mt-1.5"
         />
       </div>
       <button
         type="submit"
-        class="h-11 w-full rounded bg-primary text-[14px] font-medium text-primary-foreground"
+        class="btn-primaire"
       >
         Se connecter
       </button>
     </form>
     <p
       v-if="error"
-      class="mt-4 rounded border border-[#C1633E] bg-[#FBEDE7] px-3 py-2 text-[13px] text-[#A6472A]"
+      class="alerte-erreur mt-4"
     >
       {{ error }}
     </p>

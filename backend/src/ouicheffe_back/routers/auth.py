@@ -4,7 +4,7 @@ from ouicheffe_back.services.auth import AuthService, get_auth_service
 from ouicheffe_back.schema.schema import TokenType
 from ouicheffe_back.services.users import UserService, get_user_service
 from ouicheffe_back.utils.exceptions import CredentialsException, TokenExpiredException
-from ouicheffe_back.auth.tokens import generate_jwt_token
+from ouicheffe_back.core.security import generate_jwt_token
 from ouicheffe_back.schema.schema import RegisterUserSchema, UserResponse
 from ouicheffe_back.utils.exceptions import UserAlreadyExistsException
 from ouicheffe_back.core.config import settings

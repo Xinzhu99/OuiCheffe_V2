@@ -50,7 +50,7 @@ async function seDeconnecter() {
 
 <template>
   <div class="px-6 pb-8 pt-8">
-    <h1 class="font-display text-[34px] italic leading-[1.1]">Votre profil</h1>
+    <h1 class="titre-page">Votre profil</h1>
 
     <div class="mt-6 flex justify-center">
       <div class="flex h-24 w-24 items-center justify-center rounded-full bg-muted text-muted-foreground">
@@ -61,7 +61,7 @@ async function seDeconnecter() {
     <div class="mt-8 space-y-6">
       <div class="flex items-center justify-between border-b border-border pb-4">
         <div>
-          <p class="text-[12px] font-medium uppercase tracking-[0.08em] text-muted-foreground">Pseudonyme</p>
+          <p class="surtitre">Pseudonyme</p>
           <p class="mt-1 text-[16px]">{{ auth.user?.name }}</p>
         </div>
         <button type="button" class="flex h-10 w-10 items-center justify-center text-muted-foreground" aria-label="Modifier le pseudonyme">
@@ -70,13 +70,13 @@ async function seDeconnecter() {
       </div>
 
       <div class="border-b border-border pb-4">
-        <p class="text-[12px] font-medium uppercase tracking-[0.08em] text-muted-foreground">Email</p>
+        <p class="surtitre">Email</p>
         <p class="mt-1 text-[16px]">{{ auth.user?.email }}</p>
       </div>
 
       <div class="flex items-center justify-between border-b border-border pb-4">
         <div>
-          <p class="text-[12px] font-medium uppercase tracking-[0.08em] text-muted-foreground">Mot de passe</p>
+          <p class="surtitre">Mot de passe</p>
           <p class="mt-1 text-[16px]">••••••••</p>
         </div>
         <button
@@ -104,11 +104,11 @@ async function seDeconnecter() {
 
     <div
       v-if="confirmationOuverte"
-      class="fixed inset-0 z-30 flex items-center justify-center bg-black/40 px-6"
+      class="overlay"
       @click.self="confirmationOuverte = false"
     >
-      <div class="w-full max-w-sm rounded bg-background p-6" role="dialog" aria-modal="true">
-        <h2 class="font-display text-[22px] font-semibold">Se déconnecter ?</h2>
+      <div class="modale" role="dialog" aria-modal="true">
+        <h2 class="titre-section">Se déconnecter ?</h2>
         <p class="mt-2 text-[14px] text-muted-foreground">
           Vous devrez vous reconnecter pour retrouver votre liste et vos menus.
         </p>
@@ -133,12 +133,12 @@ async function seDeconnecter() {
 
     <div
       v-if="popupOuvert"
-      class="fixed inset-0 z-30 flex items-center justify-center bg-black/40 px-6"
+      class="overlay"
       @click.self="fermerPopup"
     >
-      <div class="w-full max-w-sm rounded bg-background p-6">
+      <div class="modale">
         <div class="flex items-center justify-between">
-          <h2 class="font-display text-[22px] font-semibold">Changer votre mot de passe</h2>
+          <h2 class="titre-section">Changer votre mot de passe</h2>
           <button
             type="button"
             class="flex h-10 w-10 shrink-0 items-center justify-center text-foreground"
@@ -154,19 +154,19 @@ async function seDeconnecter() {
             v-model="mdpActuel"
             type="password"
             placeholder="Mot de passe actuel"
-            class="h-12 w-full rounded border border-border bg-background px-3.5 text-[15px] outline-none focus:border-foreground"
+            class="champ h-12 px-3.5"
             autofocus
           />
           <input
             v-model="nouveauMdp"
             type="password"
             placeholder="Nouveau mot de passe"
-            class="h-12 w-full rounded border border-border bg-background px-3.5 text-[15px] outline-none focus:border-foreground"
+            class="champ h-12 px-3.5"
           />
-          <p v-if="erreurMdp" class="mt-2 text-[13px] text-[#A6472A]">{{ erreurMdp }}</p>
+          <p v-if="erreurMdp" class="mt-2 text-[13px] text-danger">{{ erreurMdp }}</p>
           <button
             type="submit"
-            class="h-12 w-full rounded bg-primary text-[15px] font-medium text-primary-foreground disabled:opacity-40"
+            class="btn-primaire h-12 text-[15px]"
             :disabled="!mdpActuel || !nouveauMdp"
           >
             Confirmer

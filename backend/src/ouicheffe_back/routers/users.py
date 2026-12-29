@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from ouicheffe_back.auth.dependencies import get_current_user
+from ouicheffe_back.routers.dependencies import get_current_user
 from ouicheffe_back.schema.schema import ChangePasswordRequest, UserResponse, RegisterUserSchema
 from ouicheffe_back.services.users import UserService, get_user_service
 
