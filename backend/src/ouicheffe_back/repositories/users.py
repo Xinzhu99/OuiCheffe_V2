@@ -40,6 +40,12 @@ class UserRepository(BaseRepository):
     self.session.add(user)
     await self.session.commit()
 
+  async def update_name(self, user: User, name: str) -> User:
+    user.name = name
+    self.session.add(user)
+    await self.session.commit()
+    return user
+
 
 async def get_user_repository(session: AsyncSession = Depends(get_async_session)) -> UserRepository:
     return UserRepository(session)

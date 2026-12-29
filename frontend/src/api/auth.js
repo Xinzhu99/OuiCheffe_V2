@@ -83,3 +83,18 @@ export async function changePassword(oldPassword, newPassword, accessToken) {
     throw new Error(response.status == 400 ? "Mot de passe actuel incorrect" : `HTTP error! status: ${response.status}`)
   }
 }
+
+export async function updateName(name, accessToken) {
+  const response = await fetch(`${BASE_URL}/users/me/name`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${accessToken}`
+    },
+    body: JSON.stringify({ name })
+  })
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`)
+  }
+  return await response.json()
+}

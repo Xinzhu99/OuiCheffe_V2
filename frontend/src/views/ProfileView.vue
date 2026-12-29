@@ -1,8 +1,8 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { CircleUserRound, Pencil, X } from '@lucide/vue'
-import { logout, changePassword } from '@/api/auth.js'
+import { Check, CircleUserRound, Pencil, X } from '@lucide/vue'
+import { logout, changePassword, updateName } from '@/api/auth.js'
 import { useAuthStore } from '@/stores/auth.js'
 
 const router = useRouter()
@@ -35,6 +35,26 @@ async function confirmerMdp() {
   }
 }
 
+const editionNom = ref(false)
+const nouveauNom = ref('')
+const erreurNom = ref('')
+
+function ouvrirEditionNom() {
+  nouveauNom.value = auth.user?.name ?? ''
+  erreurNom.value = ''
+  editionNom.value = true
+}
+
+async function enregistrerNom() {
+  if (!nouveauNom.value.trim()) return
+  try {
+    auth.user = await updateName(nouveauNom.value, auth.accessToken)
+    editionNom.value = false
+  } catch (error) {
+    erreurNom.value = error.message
+  }
+}
+
 const confirmationOuverte = ref(false)
 
 async function seDeconnecter() {
@@ -59,12 +79,31 @@ async function seDeconnecter() {
     </div>
 
     <div class="mt-8 space-y-6">
-      <div class="flex items-center justify-between border-b border-border pb-4">
+      <form
+        v-if="editionNom"
+        class="border-b border-border pb-4"
+        @submit.prevent="enregistrerNom"
+        @keydown.esc="editionNom = false"
+      >
+        <p class="surtitre">NOM</p>
+        <div class="mt-1 flex items-center gap-2">
+          <input v-model="nouveauNom" type="text" maxlength="100" class="champ h-10" autofocus />
+          <button type="submit" class="flex h-10 w-10 shrink-0 items-center justify-center" aria-label="Enregistrer le nom" :disabled="!nouveauNom.trim()">
+            <Check :size="18" :stroke-width="1.75" />
+          </button>
+          <button type="button" class="flex h-10 w-10 shrink-0 items-center justify-center text-muted-foreground" aria-label="Annuler" @click="editionNom = false">
+            <X :size="18" :stroke-width="1.75" />
+          </button>
+        </div>
+        <p v-if="erreurNom" class="mt-2 text-[13px] text-danger">{{ erreurNom }}</p>
+      </form>
+
+      <div v-else class="flex items-center justify-between border-b border-border pb-4">
         <div>
-          <p class="surtitre">Pseudonyme</p>
+          <p class="surtitre">NOM</p>
           <p class="mt-1 text-[16px]">{{ auth.user?.name }}</p>
         </div>
-        <button type="button" class="flex h-10 w-10 items-center justify-center text-muted-foreground" aria-label="Modifier le pseudonyme">
+        <button type="button" class="flex h-10 w-10 items-center justify-center text-muted-foreground" aria-label="Modifier le nom" @click="ouvrirEditionNom">
           <Pencil :size="18" :stroke-width="1.75" />
         </button>
       </div>

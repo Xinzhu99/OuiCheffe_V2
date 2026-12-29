@@ -26,5 +26,8 @@ class UserService:
             raise InvalidPasswordException()
         await self.user_repo.update_password(user, get_hashed_password(new_password))
 
+    async def update_name(self, user: User, name: str) -> User:
+        return await self.user_repo.update_name(user, name)
+
 async def get_user_service(repo: UserRepository = Depends(get_user_repository)):
     return UserService(repo)
