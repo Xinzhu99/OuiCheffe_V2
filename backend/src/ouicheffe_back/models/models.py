@@ -1,7 +1,8 @@
-from dis import Instruction
+
+from datetime import datetime
 
 from fastapi_users.db import SQLAlchemyBaseUserTable
-from sqlalchemy import CheckConstraint, ForeignKey, UniqueConstraint
+from sqlalchemy import CheckConstraint, ForeignKey, UniqueConstraint, func, DateTime
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from ..db.database import Base
 from typing import Optional
@@ -84,21 +85,28 @@ class RecipeIngredient(Base):
     quantity: Mapped[float]
     ingredient: Mapped[Ingredient] = relationship()
 
-class ShoppingList(Base):
-    __tablename__ = "shopping_lists"
 
-    id: Mapped[int] = mapped_column(primary_key=True)
-    is_checked: Mapped[bool]
-    brigade_id: Mapped[int] = mapped_column(ForeignKey("brigades.id"))
-    ingredient_id: Mapped[int] = mapped_column(ForeignKey("ingredients.id"))
+class CheckedIngredient(Base):
+    __tablename__ = "checked_ingredients"
 
+    brigade_id: Mapped[int] = mapped_column(ForeignKey("brigades.id"), primary_key=True)
+    ingredient_id: Mapped[int] = mapped_column(ForeignKey("ingredients.id"), primary_key=True)
+
+class SelectedRecipeStatus(str, enum.Enum):
+    to_buy  = "to_buy"
+    bought = "bought"
 class SelectedRecipe(Base):
     __tablename__ = "selected_recipes"
+    __table_args__ = (
+        CheckConstraint("selected_servings > 0", name="positive_selected_servings"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     recipe_id: Mapped[int] = mapped_column(ForeignKey("recipes.id"))
     brigade_id: Mapped[int] = mapped_column(ForeignKey("brigades.id"))
     selected_servings: Mapped[int]
+    status: Mapped[SelectedRecipeStatus] = mapped_column(default=SelectedRecipeStatus.to_buy, server_default=SelectedRecipeStatus.to_buy.value)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True),server_default=func.now())   
 
 class Instruction(Base):
     __tablename__ = "instructions"
