@@ -99,10 +99,10 @@ const scaledQuantity = (quantity) =>
       </section>
     </div>
 
-    <div class="fixed inset-x-0 bottom-0 z-10 mx-auto max-w-[680px] border-t border-border bg-background px-6 py-3">
+    <div class="fixed inset-x-0 bottom-10 z-10 mx-auto max-w-[680px] border-t border-border bg-background px-6 py-3">
       <button
         type="button"
-        class="flex h-11 w-full items-center justify-center gap-2 rounded text-[14px] font-medium transition-colors"
+        class="flex h-11 w-full items-center justify-center gap-2 rounded text-[14px] font-medium  transition-colors"
         :class="added ? 'border border-success-border bg-success text-success-foreground' : 'bg-primary text-primary-foreground'"
         @click="added = !added"
       >

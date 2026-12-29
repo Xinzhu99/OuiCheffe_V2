@@ -9,7 +9,7 @@ from .models import (
     Recipe,
     RecipeIngredient,
     SelectedRecipe,
-    ShoppingList,
+    CheckedIngredient,
     Tag,
     User,
     UserRole,
