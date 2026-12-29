@@ -35,5 +35,17 @@ class UserRepository(BaseRepository):
     await self.session.refresh(user)
     return user
 
+  async def update_password(self, user: User, hashed_password: str) -> User:
+    user.hashed_password = hashed_password
+    self.session.add(user)
+    await self.session.commit()
+
+  async def update_name(self, user: User, name: str) -> User:
+    user.name = name
+    self.session.add(user)
+    await self.session.commit()
+    return user
+
+
 async def get_user_repository(session: AsyncSession = Depends(get_async_session)) -> UserRepository:
     return UserRepository(session)

@@ -1,8 +1,8 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { CircleUserRound, Pencil, X } from '@lucide/vue'
-import { logout } from '@/api/auth.js'
+import { Check, CircleUserRound, Pencil, X } from '@lucide/vue'
+import { logout, changePassword, updateName } from '@/api/auth.js'
 import { useAuthStore } from '@/stores/auth.js'
 
 const router = useRouter()
@@ -12,6 +12,9 @@ const popupOuvert = ref(false)
 const mdpActuel = ref('')
 const nouveauMdp = ref('')
 
+const erreurMdp = ref('')
+const successMdp = ref('')
+
 function fermerPopup() {
   popupOuvert.value = false
   mdpActuel.value = ''
@@ -19,8 +22,37 @@ function fermerPopup() {
 }
 
 // TODO: brancher sur une route backend de changement de mot de passe (inexistante pour l'instant)
-function confirmerMdp() {
-  fermerPopup()
+async function confirmerMdp() {
+  erreurMdp.value = ''
+
+  try {
+    await changePassword(mdpActuel.value, nouveauMdp.value, auth.accessToken)
+    successMdp.value = 'Mot de passe changé avec succès.'
+    fermerPopup()
+    successMdp.value = 'Mot de passe changé avec succès.'
+  } catch (error) {
+    erreurMdp.value = error.message
+  }
+}
+
+const editionNom = ref(false)
+const nouveauNom = ref('')
+const erreurNom = ref('')
+
+function ouvrirEditionNom() {
+  nouveauNom.value = auth.user?.name ?? ''
+  erreurNom.value = ''
+  editionNom.value = true
+}
+
+async function enregistrerNom() {
+  if (!nouveauNom.value.trim()) return
+  try {
+    auth.user = await updateName(nouveauNom.value, auth.accessToken)
+    editionNom.value = false
+  } catch (error) {
+    erreurNom.value = error.message
+  }
 }
 
 const confirmationOuverte = ref(false)
@@ -38,7 +70,7 @@ async function seDeconnecter() {
 
 <template>
   <div class="px-6 pb-8 pt-8">
-    <h1 class="font-display text-[34px] italic leading-[1.1]">Votre profil</h1>
+    <h1 class="titre-page">Votre profil</h1>
 
     <div class="mt-6 flex justify-center">
       <div class="flex h-24 w-24 items-center justify-center rounded-full bg-muted text-muted-foreground">
@@ -47,24 +79,43 @@ async function seDeconnecter() {
     </div>
 
     <div class="mt-8 space-y-6">
-      <div class="flex items-center justify-between border-b border-border pb-4">
+      <form
+        v-if="editionNom"
+        class="border-b border-border pb-4"
+        @submit.prevent="enregistrerNom"
+        @keydown.esc="editionNom = false"
+      >
+        <p class="surtitre">NOM</p>
+        <div class="mt-1 flex items-center gap-2">
+          <input v-model="nouveauNom" type="text" maxlength="100" class="champ h-10" autofocus />
+          <button type="submit" class="flex h-10 w-10 shrink-0 items-center justify-center" aria-label="Enregistrer le nom" :disabled="!nouveauNom.trim()">
+            <Check :size="18" :stroke-width="1.75" />
+          </button>
+          <button type="button" class="flex h-10 w-10 shrink-0 items-center justify-center text-muted-foreground" aria-label="Annuler" @click="editionNom = false">
+            <X :size="18" :stroke-width="1.75" />
+          </button>
+        </div>
+        <p v-if="erreurNom" class="mt-2 text-[13px] text-danger">{{ erreurNom }}</p>
+      </form>
+
+      <div v-else class="flex items-center justify-between border-b border-border pb-4">
         <div>
-          <p class="text-[12px] font-medium uppercase tracking-[0.08em] text-muted-foreground">Pseudonyme</p>
+          <p class="surtitre">NOM</p>
           <p class="mt-1 text-[16px]">{{ auth.user?.name }}</p>
         </div>
-        <button type="button" class="flex h-10 w-10 items-center justify-center text-muted-foreground" aria-label="Modifier le pseudonyme">
+        <button type="button" class="flex h-10 w-10 items-center justify-center text-muted-foreground" aria-label="Modifier le nom" @click="ouvrirEditionNom">
           <Pencil :size="18" :stroke-width="1.75" />
         </button>
       </div>
 
       <div class="border-b border-border pb-4">
-        <p class="text-[12px] font-medium uppercase tracking-[0.08em] text-muted-foreground">Email</p>
+        <p class="surtitre">Email</p>
         <p class="mt-1 text-[16px]">{{ auth.user?.email }}</p>
       </div>
 
       <div class="flex items-center justify-between border-b border-border pb-4">
         <div>
-          <p class="text-[12px] font-medium uppercase tracking-[0.08em] text-muted-foreground">Mot de passe</p>
+          <p class="surtitre">Mot de passe</p>
           <p class="mt-1 text-[16px]">••••••••</p>
         </div>
         <button
@@ -74,8 +125,12 @@ async function seDeconnecter() {
           @click="popupOuvert = true"
         >
           <Pencil :size="18" :stroke-width="1.75" />
+          
         </button>
+        
       </div>
+      <p v-if="successMdp" class="mt-2 text-[13px] text-[#10B981]">{{ successMdp }}</p>
+
     </div>
 
     <button
@@ -88,11 +143,11 @@ async function seDeconnecter() {
 
     <div
       v-if="confirmationOuverte"
-      class="fixed inset-0 z-30 flex items-center justify-center bg-black/40 px-6"
+      class="overlay"
       @click.self="confirmationOuverte = false"
     >
-      <div class="w-full max-w-sm rounded bg-background p-6" role="dialog" aria-modal="true">
-        <h2 class="font-display text-[22px] font-semibold">Se déconnecter ?</h2>
+      <div class="modale" role="dialog" aria-modal="true">
+        <h2 class="titre-section">Se déconnecter ?</h2>
         <p class="mt-2 text-[14px] text-muted-foreground">
           Vous devrez vous reconnecter pour retrouver votre liste et vos menus.
         </p>
@@ -117,12 +172,12 @@ async function seDeconnecter() {
 
     <div
       v-if="popupOuvert"
-      class="fixed inset-0 z-30 flex items-center justify-center bg-black/40 px-6"
+      class="overlay"
       @click.self="fermerPopup"
     >
-      <div class="w-full max-w-sm rounded bg-background p-6">
+      <div class="modale">
         <div class="flex items-center justify-between">
-          <h2 class="font-display text-[22px] font-semibold">Changer votre mot de passe</h2>
+          <h2 class="titre-section">Changer votre mot de passe</h2>
           <button
             type="button"
             class="flex h-10 w-10 shrink-0 items-center justify-center text-foreground"
@@ -138,18 +193,19 @@ async function seDeconnecter() {
             v-model="mdpActuel"
             type="password"
             placeholder="Mot de passe actuel"
-            class="h-12 w-full rounded border border-border bg-background px-3.5 text-[15px] outline-none focus:border-foreground"
+            class="champ h-12 px-3.5"
             autofocus
           />
           <input
             v-model="nouveauMdp"
             type="password"
             placeholder="Nouveau mot de passe"
-            class="h-12 w-full rounded border border-border bg-background px-3.5 text-[15px] outline-none focus:border-foreground"
+            class="champ h-12 px-3.5"
           />
+          <p v-if="erreurMdp" class="mt-2 text-[13px] text-danger">{{ erreurMdp }}</p>
           <button
             type="submit"
-            class="h-12 w-full rounded bg-primary text-[15px] font-medium text-primary-foreground disabled:opacity-40"
+            class="btn-primaire h-12 text-[15px]"
             :disabled="!mdpActuel || !nouveauMdp"
           >
             Confirmer

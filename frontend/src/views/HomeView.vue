@@ -58,8 +58,8 @@ const onRecipeSelected = (recipeId) => {
 
 <template>
   <div class="px-4 py-6">
-    <h1 v-if="auth.isLoggedIn" class="font-display text-[34px] italic leading-[1.1]">Bonjour {{ auth.user.name }}!</h1>
-    <h1 v-else class="font-display text-[34px] italic leading-[1.1]">Bonjour!</h1>
+    <h1 v-if="auth.isLoggedIn" class="titre-page">Bonjour {{ auth.user.name }}!</h1>
+    <h1 v-else class="titre-page">Bonjour!</h1>
     
     <p class="mt-1 text-muted-foreground">De quoi vous avez envie ?</p>
     
@@ -68,7 +68,7 @@ const onRecipeSelected = (recipeId) => {
 
     <section class="mt-4">
         <p v-if="loading">Chargement...</p>
-        <p v-else-if="error" class="py-10 text-center text-[#A6472A]">Erreur : {{ error }}</p>
+        <p v-else-if="error" class="py-10 text-center text-danger">Erreur : {{ error }}</p>
         <p v-else-if="recipes.length === 0" class="py-10 text-center text-muted-foreground">
             Aucune recette disponible
         </p>

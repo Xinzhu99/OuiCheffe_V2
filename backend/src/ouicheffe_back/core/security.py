@@ -2,8 +2,19 @@ from datetime import datetime, timedelta, timezone
 from ouicheffe_back.core.config import settings
 from ouicheffe_back.schema.schema import TokenType, TokenPayload
 import jwt
+from pwdlib import PasswordHash
 from jwt import decode as jwt_decode, ExpiredSignatureError, InvalidTokenError
 from ouicheffe_back.utils.exceptions import CredentialsException, TokenExpiredException
+
+password_hash = PasswordHash.recommended()   # argon2
+
+
+def get_hashed_password(password: str) -> str:
+    return password_hash.hash(password)
+
+
+def verify_password(password: str, hashed_pass: str) -> bool:
+    return password_hash.verify(password, hashed_pass)
 
 
 def get_secret_key(token_type: TokenType) -> str:

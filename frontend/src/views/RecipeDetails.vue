@@ -75,7 +75,7 @@ const scaledQuantity = (quantity) =>
       </div>
 
       <section class="mt-6">
-        <h2 class="font-display text-[22px] font-semibold">Ingrédients</h2>
+        <h2 class="titre-section">Ingrédients</h2>
         <ul class="mt-3 space-y-2.5">
           <li
             v-for="line in recipe.ingredients"
@@ -89,7 +89,7 @@ const scaledQuantity = (quantity) =>
       </section>
 
       <section class="mt-8">
-        <h2 class="font-display text-[22px] font-semibold">Préparation</h2>
+        <h2 class="titre-section">Préparation</h2>
         <ol class="mt-3 space-y-4">
           <li v-for="ins in recipe.instructions" :key="ins.id" class="flex gap-3">
             <span class="font-display text-[15px] italic text-muted-foreground">{{ String(ins.step).padStart(2, '0') }}</span>

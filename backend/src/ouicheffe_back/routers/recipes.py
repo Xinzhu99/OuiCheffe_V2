@@ -13,6 +13,6 @@ async def get_recipe_details(
     service: RecipeDetailsService = Depends(get_recipe_details_service),
 ):
     recipe = await service.get_recipe(recipe_id)
-    if recipe is None:                  # ✏️ recette introuvable → 404 au lieu d'une erreur 500
+    if recipe is None:                  
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Recette introuvable")
     return recipe

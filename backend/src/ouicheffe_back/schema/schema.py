@@ -15,27 +15,6 @@ class TokenPayload(BaseModel):
     type: str
 
 
-class RegisterUserSchema(BaseModel):
-    username: str
-    email: str
-    password: str
-
-    class Config:
-        from_attributes = True
-
-
-class UserResponse(BaseModel):
-    id: int
-    name: str
-    email: str
-    role: str
-    brigade_id: int
-    is_active: bool
-
-    class Config:
-        from_attributes = True
-
-
 class SignInRequest(BaseModel):
     email: str
     password: str
@@ -105,3 +84,13 @@ class RecipeDetailsResponse(BaseModel):
     tags: Optional[list[TagResponse]] 
     instructions: list[InstructionResponse]
     ingredients: list[RecipeIngredientResponse]
+
+class ChangePasswordRequest(BaseModel):
+    old_password: str
+    new_password: str = Field(min_length=8)
+
+
+class UpdateNameRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    name: str = Field(min_length=1, max_length=100)

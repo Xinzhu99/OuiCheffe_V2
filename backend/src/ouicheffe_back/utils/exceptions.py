@@ -12,3 +12,6 @@ class TokenExpiredException(CustomTokenExceptionBase):
 
 class UserAlreadyExistsException(Exception):
     pass
+
+class InvalidPasswordException(Exception):
+    pass
