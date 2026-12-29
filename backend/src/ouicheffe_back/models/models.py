@@ -1,5 +1,7 @@
+from dis import Instruction
+
 from fastapi_users.db import SQLAlchemyBaseUserTable
-from sqlalchemy import ForeignKey
+from sqlalchemy import CheckConstraint, ForeignKey, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from ..db.database import Base
 from typing import Optional
@@ -70,7 +72,7 @@ class Recipe(Base):
     tags: Mapped[list["Tag"]] = relationship(secondary="recipe_tags")
     servings: Mapped[int]
     image_url: Mapped[Optional[str]]
-    instructions: Mapped[list["Instruction"]] = relationship()
+    instructions: Mapped[list["Instruction"]] = relationship(order_by="Instruction.step")
     ingredients: Mapped[list["RecipeIngredient"]] = relationship()
 
 class RecipeIngredient(Base):
@@ -100,6 +102,10 @@ class SelectedRecipe(Base):
 
 class Instruction(Base):
     __tablename__ = "instructions"
+    __table_args__ = (
+        UniqueConstraint("recipe_id", "step", name="unique_recipe_step"),
+        CheckConstraint("step > 0", name="positive_step"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     recipe_id: Mapped[int] = mapped_column(ForeignKey("recipes.id"))
