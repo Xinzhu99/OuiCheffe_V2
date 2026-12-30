@@ -1,7 +1,10 @@
+from datetime import datetime
 from enum import Enum
 from typing import Optional
 from pydantic import BaseModel
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
+
+from ouicheffe_back.models.models import SelectedRecipeStatus
 
 class TokenType(str, Enum):
     ACCESS = "access"
@@ -94,3 +97,17 @@ class UpdateNameRequest(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
     name: str = Field(min_length=1, max_length=100)
+
+class AddToMenuRequest(BaseModel):
+    recipe_id: int
+    servings: int = Field(gt=0)  
+
+class SelectedRecipeResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    recipe_id: int
+    selected_servings: int
+    created_at: datetime
+    status: SelectedRecipeStatus
+    

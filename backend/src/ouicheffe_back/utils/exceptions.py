@@ -15,3 +15,6 @@ class UserAlreadyExistsException(Exception):
 
 class InvalidPasswordException(Exception):
     pass
+
+class RecipeNotFoundException(Exception):
+    pass
