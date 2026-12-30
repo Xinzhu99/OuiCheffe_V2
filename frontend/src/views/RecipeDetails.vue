@@ -1,5 +1,3 @@
-
-
 <script setup>
 import { getRecipe } from '../api/recipe_details.js'
 import { ref, onMounted } from 'vue'
@@ -10,16 +8,19 @@ import { addToMenu } from '../api/menu.js'
 import {useAuthStore} from '../stores/auth.js'
 import {useRouter, useRoute} from 'vue-router'
 
+//variables pour afficher la recette
 const recipe = ref(null)
 const loading = ref(true)
 const error = ref(null)
 const servings = ref(1)
 const added = ref(false)
 
+//variables pour l'ajouter à la liste
 const router = useRouter()
 const route = useRoute()
 const auth = useAuthStore()
 const addError = ref(null)
+
 
 const loadRecipe = async () => {
   loading.value = true            

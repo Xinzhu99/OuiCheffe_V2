@@ -1,8 +1,14 @@
 <script setup>
 import { ref } from 'vue'
 import { UtensilsCrossed } from '@lucide/vue'
+import {useAuthStore} from '../stores/auth.js'
+import {useRouter} from 'vue-router'
+import { addToMenu } from '../api/menu.js'
 
-defineProps({
+const auth = useAuthStore()
+const router = useRouter()
+
+const props = defineProps({
   recipe: { type: Object, required: true },
   index: { type: Number, required: true },
 })
@@ -10,7 +16,22 @@ defineProps({
 const selected = ref(false)
 const emit = defineEmits(['selected_recipe'])
 
+const addError = ref(null)
 
+// feature add to menu
+const onAdd = async ()=> {
+  if (!auth.isLoggedIn) {
+    router.push('/login')
+    addError.value = null
+  } else {
+    try {
+      await addToMenu(auth.accessToken, props.recipe.id, props.recipe.servings)
+      selected.value = true
+    } catch (e) {
+      addError.value = 'Erreur lors de l\'ajout à la liste.'
+    }
+  }
+}
 </script>
 
 <template>
@@ -25,13 +46,13 @@ const emit = defineEmits(['selected_recipe'])
 
                 </span>
                 <h3 class="font-display text-[20px] leading-snug line-clamp-2">
-                    {{ recipe.name }}
+                    {{ props.recipe.name }}
                 </h3>
                 <p class="text-[12px] text-muted-foreground">
-                    {{ recipe.prep_time }} min · {{recipe.servings}} couverts  
+                    {{ props.recipe.prep_time }} min · {{props.recipe.servings}} couverts  
                 </p>
                 <p class="text-[12px] text-muted-foreground">
-                    {{  recipe.tags.map(t=>t.name).join(', ') }} 
+                    {{  props.recipe.tags.map(t=>t.name).join(', ') }} 
                 </p>
 
                 <button 
@@ -41,7 +62,7 @@ const emit = defineEmits(['selected_recipe'])
                     :class="selected
                         ? 'bg-success text-success-foreground border border-success-border'
                         : 'bg-primary text-primary-foreground'"
-                    @click.stop="selected = !selected">
+                    @click.stop="onAdd">
                     
                     {{ selected ? 'Ajouté' : 'Ajouter' }}
                 </button>
