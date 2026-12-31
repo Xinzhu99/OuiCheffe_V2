@@ -7,14 +7,18 @@ class CustomTokenExceptionBase(Exception):
 class CredentialsException(CustomTokenExceptionBase):
     pass
 
+
 class TokenExpiredException(CustomTokenExceptionBase):
     pass
+
 
 class UserAlreadyExistsException(Exception):
     pass
 
+
 class InvalidPasswordException(Exception):
     pass
+
 
 class RecipeNotFoundException(Exception):
     pass

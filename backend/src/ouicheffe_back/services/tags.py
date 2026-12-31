@@ -10,8 +10,9 @@ class TagsService:
 
     async def get_all_tags(self) -> list[Tag]:
         return await self.tag_repo.get_all_tags()
-    
 
 
-async def get_tag_service(tag_repo: TagsRepository = Depends(get_tag_repository)) -> TagsService:
+async def get_tag_service(
+    tag_repo: TagsRepository = Depends(get_tag_repository),
+) -> TagsService:
     return TagsService(tag_repo)

@@ -6,9 +6,10 @@ from fastapi.security import OAuth2PasswordBearer
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
 
+
 async def get_current_user(
     token: str = Depends(oauth2_scheme),
-    auth_service: AuthService = Depends(get_auth_service)
+    auth_service: AuthService = Depends(get_auth_service),
 ):
     # sans ce try, une exception Python non gérée remonterait en 500 au lieu de 401
     try:
@@ -17,9 +18,13 @@ async def get_current_user(
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail=exc.detail,
-            headers={"WWW-Authenticate": "Bearer"},  # exigé par la norme OAuth2 pour un 401
+            headers={
+                "WWW-Authenticate": "Bearer"
+            },  # exigé par la norme OAuth2 pour un 401
         ) from exc
     # un compte désactivé ne doit plus accéder à l'API, même avec un token encore valide
     if not user.is_active:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Inactive user")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Inactive user"
+        )
     return user

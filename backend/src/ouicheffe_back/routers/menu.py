@@ -9,14 +9,21 @@ menu_router = APIRouter(
     tags=["menu"],
 )
 
-@menu_router.post("", response_model=SelectedRecipeResponse, status_code=status.HTTP_201_CREATED)
+
+@menu_router.post(
+    "", response_model=SelectedRecipeResponse, status_code=status.HTTP_201_CREATED
+)
 async def add_to_menu(
     data: AddToMenuRequest,
     service: MenuService = Depends(get_menu_service),
-    current_user: dict = Depends(get_current_user)
+    current_user: dict = Depends(get_current_user),
 ):
     try:
-        return await service.add_to_menu(current_user.brigade_id, data.recipe_id, data.servings)
-    
+        return await service.add_to_menu(
+            current_user.brigade_id, data.recipe_id, data.servings
+        )
+
     except RecipeNotFoundException as exc:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Recette introuvable") from exc
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Recette introuvable"
+        ) from exc

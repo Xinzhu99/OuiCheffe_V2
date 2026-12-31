@@ -7,9 +7,7 @@ from ouicheffe_back.models import Tag
 from ouicheffe_back.repositories.base import BaseRepository
 
 
-
 class TagsRepository(BaseRepository):
-
     async def get_all_tags(self) -> list[Tag]:
         stmt = select(Tag).order_by(Tag.id)
         result = await self.session.execute(stmt)
@@ -17,5 +15,7 @@ class TagsRepository(BaseRepository):
         return list(result.unique().scalars().all())
 
 
-async def get_tag_repository(session: AsyncSession = Depends(get_async_session)) -> TagsRepository:
+async def get_tag_repository(
+    session: AsyncSession = Depends(get_async_session),
+) -> TagsRepository:
     return TagsRepository(session)
