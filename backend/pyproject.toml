@@ -40,4 +40,5 @@ disable = [
     "missing-function-docstring",
     "too-few-public-methods",
     "invalid-name",
+    "unsubscriptable-object",
 ]
