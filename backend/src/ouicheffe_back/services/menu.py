@@ -14,7 +14,10 @@ class MenuService:
         if await self.menu_repo.get_recipe(recipe_id) is None:
             raise RecipeNotFoundException()
         return await self.menu_repo.add_to_menu(brigade_id, recipe_id, servings)
-
+    
+    #fonction pour recupérer le menu complet d'une brigade spécifique
+    async def get_menu(self, brigade_id: int) -> list[SelectedRecipe]:
+        return await self.menu_repo.get_menu(brigade_id)
 
 async def get_menu_service(
     menu_repo: MenuRepository = Depends(get_menu_repository),

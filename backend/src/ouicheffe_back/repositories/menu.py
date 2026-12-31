@@ -25,6 +25,17 @@ class MenuRepository(BaseRepository):
         await self.session.commit()
         await self.session.refresh(selected_recipe)
         return selected_recipe
+    
+# fonction pour recupérer le menu complet d'une brigade spécifique
+    async def get_menu(self, brigade_id: int) -> list[SelectedRecipe]:
+        stmt = (
+            select(SelectedRecipe)
+            .options(joinedload(SelectedRecipe.recipe).joinedload(Recipe.tags))
+            .where(SelectedRecipe.brigade_id == brigade_id)
+            .order_by(SelectedRecipe.id)
+        )
+        result = await self.session.execute(stmt)
+        return list(result.unique().scalars().all())
 
 
 async def get_menu_repository(

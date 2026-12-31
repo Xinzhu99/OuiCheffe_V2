@@ -133,6 +133,7 @@ class SelectedRecipe(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+    recipe: Mapped[Recipe] = relationship()
 
 
 class Instruction(Base):

@@ -121,3 +121,11 @@ class SelectedRecipeResponse(BaseModel):
     selected_servings: int
     created_at: datetime
     status: SelectedRecipeStatus
+
+class MenuResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    selected_servings: int
+    recipe: RecipesResponse
+    status: SelectedRecipeStatus
