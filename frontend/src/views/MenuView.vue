@@ -2,6 +2,8 @@
 import { ref, onMounted, computed } from "vue";
 import {getMenu} from "@/api/menu.js";
 import { useAuthStore } from "@/stores/auth.js";
+import { X } from '@lucide/vue'
+import MenuCard from '@/components/MenuCard.vue'
 
 const auth = useAuthStore();
 
@@ -33,7 +35,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="px-4 py-6">
+  <div class="px-6 py-8">
     <h1 class="titre-page">Mon menu</h1>
 
     <p v-if="loading">Chargement...</p>
@@ -44,20 +46,22 @@ onMounted(() => {
 
     <section v-if="toBuy.length > 0" class="mt-6">
       <h2 class="titre-section">À acheter</h2>
-      <article v-for="item in toBuy" :key="item.id" class="flex items-center justify-between border-b border-border py-3">
-        <div>
-          <h3 class="font-display text-[20px]">{{ item.recipe.name }}</h3>
-          <p class="text-[12px] text-muted-foreground">{{ item.selected_servings }} couverts</p>
-        </div>
-        <button type="button" class="text-[13px] text-danger" @click="onRemove(item.id)">Retirer</button>
-      </article>
+      <MenuCard v-for="item in toBuy" :key="item.id" :item="item">
+        <button
+          type="button"
+          class="inline-flex h-10 shrink-0 items-center gap-1.5 rounded border border-foreground/70 px-3.5 text-[14px] font-medium"
+          @click="onRemove(item.id)"
+        >
+          <X :size="16" :stroke-width="1.75" />
+          Retirer
+        </button>
+      </MenuCard>
     </section>
 
     <section v-if="bought.length > 0" class="mt-8">
       <h2 class="titre-section">Historique</h2>
-      <article v-for="item in bought" :key="item.id" class="border-b border-border py-3">
-        <h3 class="font-display text-[20px]">{{ item.recipe.name }}</h3>
-      </article>
+      <MenuCard v-for="item in bought" :key="item.id" :item="item" />
     </section>
   </div>
 </template>
+  
