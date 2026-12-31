@@ -1,19 +1,26 @@
-
-
 <script setup>
 import { getRecipe } from '../api/recipe_details.js'
 import { ref, onMounted } from 'vue'
-import { useRoute, RouterLink } from 'vue-router'
+import { RouterLink } from 'vue-router'
 import { Check, ChevronLeft, Plus, UtensilsCrossed } from '@lucide/vue'
 import ServingsStepper from '../components/ServingsStepper.vue'
+import { addToMenu } from '../api/menu.js'
+import {useAuthStore} from '../stores/auth.js'
+import {useRouter, useRoute} from 'vue-router'
 
+//variables pour afficher la recette
 const recipe = ref(null)
 const loading = ref(true)
 const error = ref(null)
 const servings = ref(1)
 const added = ref(false)
 
+//variables pour l'ajouter à la liste
+const router = useRouter()
 const route = useRoute()
+const auth = useAuthStore()
+const addError = ref(null)
+
 
 const loadRecipe = async () => {
   loading.value = true            
@@ -33,8 +40,20 @@ onMounted(loadRecipe)
 const scaledQuantity = (quantity) =>
   Math.round((quantity * servings.value) / (recipe.value.servings || 1) * 10) / 10
 
-
-
+// feature add to menu
+const onAdd = async ()=> {
+  if (!auth.isLoggedIn) {
+    router.push('/login')
+    addError.value = null
+  } else {
+    try {
+      await addToMenu(auth.accessToken, recipe.value.id, servings.value)
+      added.value = true
+    } catch (e) {
+      addError.value = 'Erreur lors de l\'ajout à la liste.'
+    }
+  }
+}
 </script>
 
 <template>
@@ -100,11 +119,13 @@ const scaledQuantity = (quantity) =>
     </div>
 
     <div class="fixed inset-x-0 bottom-10 z-10 mx-auto max-w-[680px] border-t border-border bg-background px-6 py-3">
+      <p v-if="addError" class="mb-2 text-[13px]">{{ addError }}</p>
       <button
         type="button"
         class="flex h-11 w-full items-center justify-center gap-2 rounded text-[14px] font-medium  transition-colors"
         :class="added ? 'border border-success-border bg-success text-success-foreground' : 'bg-primary text-primary-foreground'"
-        @click="added = !added"
+        :disabled="added"
+        @click="onAdd"
       >
         <component :is="added ? Check : Plus" :size="16" :stroke-width="2" />
         {{ added ? 'Ajoutée à votre liste' : 'Ajouter à la liste' }}

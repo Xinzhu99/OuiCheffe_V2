@@ -6,7 +6,7 @@ from pwdlib import PasswordHash
 from jwt import decode as jwt_decode, ExpiredSignatureError, InvalidTokenError
 from ouicheffe_back.utils.exceptions import CredentialsException, TokenExpiredException
 
-password_hash = PasswordHash.recommended()   # argon2
+password_hash = PasswordHash.recommended()  # argon2
 
 
 def get_hashed_password(password: str) -> str:
@@ -38,7 +38,9 @@ def generate_jwt_token(data: dict, token_type: TokenType) -> str:
 
 def decode_token(token: str, token_type: TokenType) -> dict:
     try:
-        return jwt_decode(token, get_secret_key(token_type), algorithms=[settings.ALGORITHM])
+        return jwt_decode(
+            token, get_secret_key(token_type), algorithms=[settings.ALGORITHM]
+        )
     except ExpiredSignatureError:
         raise TokenExpiredException(f"{token_type.value} token has expired")
     except InvalidTokenError:

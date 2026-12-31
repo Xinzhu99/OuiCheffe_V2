@@ -63,7 +63,7 @@ async function onRegister() {
         type="submit"
         class="btn-primaire"
       >
-        Se connecter
+        Confirmer
       </button>
     </form>
     <p
@@ -74,7 +74,7 @@ async function onRegister() {
     </p>
     <p class="mt-6 text-center text-[13px] text-muted-foreground">
       Vous avez déjà un compte ?
-      <router-link to="/login" class="text-foreground underline">Créer un compte</router-link>
+      <router-link to="/login" class="text-foreground underline">Se connecter</router-link>
     </p>
   </div>
 </template>
